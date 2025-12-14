@@ -1,0 +1,13 @@
+.github
+.venv
+.gradio
+.vscode
+dist
+__pycache__
+docker/*
+!docker/certificates
+mlflow
+mlruns
+mlartifacts
+.env
+src/interview_agent/graph.ipynb

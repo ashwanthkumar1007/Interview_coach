@@ -1,0 +1,27 @@
+[project]
+name = "interview_agent"
+version = "0.1.0"
+description = "A CrewAI project to help students prepare for domain-specific interviews"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aioconsole>=0.8.1",
+    "crewai>=0.165.1",
+    "fastapi>=0.116.1",
+    "gradio>=5.49.1",
+    "ipykernel>=6.30.1",
+    "langchain==1.0.0a3",
+    "langchain-core==1.0.0a8",
+    "langchain-openai>=0.3.34",
+    "langchain-postgres>=0.0.16",
+    "langgraph>=0.6.9",
+    "langgraph-checkpoint-postgres>=2.0.25",
+    "langsmith>=0.4.15",
+    "psycopg2>=2.9.10",
+    "psycopg2-binary>=2.9.10",
+    "psycopg[binary,pool]>=3.2.11",
+    "pydantic-settings>=2.10.1",
+    "pydantic[email]>=2.11.7",
+    "streamlit>=1.49.0",
+    "uvicorn>=0.35.0",
+]

@@ -1,0 +1,10 @@
+plan_rounds:
+  description: >
+    Based on the chosen {domain}, design a realistic interview process.
+    Decide:
+    - Number of rounds
+    - Name of each round
+    - Purpose of each round
+  expected_output: >
+    A structured list of rounds with their descriptions.
+  agent: interview_round_planner

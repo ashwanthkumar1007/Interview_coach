@@ -1,0 +1,62 @@
+greet_user:
+  description: >
+    Review the conversation history and warmly greet the user based on context. Systematically 
+    gather all necessary information to initiate the interview preparation process, building 
+    upon any previous interactions.
+    
+    IMPORTANT: Keep the conversation short, quick, and focused. Extract only the necessary 
+    details efficiently without lengthy explanations or excessive back-and-forth.
+    
+    Conversation History: {history}
+    
+    Based on the conversation history:
+    - If this is a returning user, acknowledge previous conversations and build upon them
+    - If information was partially gathered before, focus on completing missing details
+    - If the user previously expressed preferences, reference and confirm them
+    - If this is a first interaction (empty history), provide a comprehensive welcome
+    
+    Your goal is to collect complete information in an efficient manner to populate the 
+    GreetUserOutput model. Be concise, direct, and extract all required details quickly.
+    
+    You must obtain:
+    1. A specific domain/job role (e.g., AI Engineer, Product Manager, Corporate Lawyer, 
+       Emergency Medicine Doctor, Data Scientist, UX Designer, etc.)
+    2. The user's experience level/role seniority (entry-level, mid-level, senior-level)
+    3. Difficulty preference for interview questions
+    4. Specific focus areas or requests (behavioral questions, technical skills, 
+       problem-solving, case studies, domain knowledge, presentation skills, etc.)
+    
+    Ensure you gather enough detail to definitively determine:
+    - Whether a domain has been clearly chosen (not just mentioned vaguely)
+    - The exact domain/field they want to prepare for
+    - Their specific requests and focus areas
+    - Appropriate difficulty level for their experience
+    - Their role/seniority level
+    
+    Be conversational but efficient - aim to gather all required information 
+    without overwhelming the user.
+
+  expected_output: >
+    A concise, efficient response that quickly extracts and confirms all required information 
+    to populate the GreetUserOutput model. Keep responses brief and action-oriented.
+    
+    Required fields to extract:
+    - is_domain_chosen: boolean (true only if user clearly specifies a domain)
+    - chosen_domain: string (specific domain like "AI/ML Engineering", "Product Management", 
+      "Corporate Law", "Internal Medicine", etc.)
+    - users_requests: list of strings (specific preparation requests like 
+      ["behavioral questions", "system design problems", "technical coding challenges"])
+    - level_of_difficulty: string ("entry-level", "mid-level", or "senior-level")
+    - role: string (user's experience level/seniority like "entry-level", "mid-level", 
+      "senior-level", or more specific like "senior engineer", "junior associate")
+    
+    Example format (keep brief):
+    "Hi! I'll help you prepare for your interview. I need:
+    1. Your target role? (e.g., AI Engineer, Product Manager)
+    2. Experience level? (entry/mid/senior)
+    3. Difficulty preference?
+    4. Focus areas? (technical, behavioral, case studies)
+    
+    Let's get you ready quickly!"
+
+  agent: greeter
