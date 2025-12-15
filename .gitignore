@@ -13,3 +13,4 @@ src/ai_usecase_spec_assist/core/configs/interview_agents.yaml
 src/ai_usecase_spec_assist/core/configs/summary_agents.yaml
 
 /*.json
+graph.ipynb
