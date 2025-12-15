@@ -12,22 +12,25 @@ from fastapi.middleware.cors import CORSMiddleware
 from core.config import settings
 from infrastructure.db import db_config
 from llm.llm_client import LLMClient
+from core.logging_config import LoggingConfig
+from middleware.logging_middleware import RequestLoggingMiddleware
 from llm.agent_factory import AgentFactory
 from graph.graph_builder import GraphBuilder
 from routes.interview_routes import interview_router
-
+from pathlib import Path
 
 # ---------------------------------------------------------
 # Logging Configuration
 # ---------------------------------------------------------
 def configure_logging() -> None:
     """Configure application-wide logging."""
-    logging.basicConfig(
-        level=getattr(logging, settings.LOG_LEVEL.upper(), logging.INFO),
-        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S"
+    LoggingConfig.setup(
+        log_level=settings.LOG_LEVEL,
+        log_dir=Path(settings.LOG_DIR),
+        enable_file_logging=settings.ENABLE_FILE_LOGGING,
+        enable_json_logging=settings.ENABLE_JSON_LOGGING,
+        app_name="interview_agent"
     )
-
 
 # ---------------------------------------------------------
 # Application Lifespan
@@ -167,6 +170,13 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     
+    if settings.LOG_REQUESTS:
+        app.add_middleware(
+            RequestLoggingMiddleware,
+            log_request_body=False,  # Set to True only in development
+            log_response_body=False,  # Set to True only in development
+            exclude_paths=["/health", "/docs", "/openapi.json"]
+        )
     # Include routers
     app.include_router(interview_router, prefix="/api/v1")
     
@@ -220,5 +230,5 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=8000,
         reload=True,
-        log_level="info"
+        log_level="debug"
     )

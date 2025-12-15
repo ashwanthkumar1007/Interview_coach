@@ -9,8 +9,9 @@ from langchain_core.messages import HumanMessage
 
 from agents.schemas.interview_agents_output_schema import OverallState
 from schemas.interview_schemas import MessageResponse
+from core.logging_config import get_logger
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class InterviewService:

@@ -11,7 +11,10 @@ from agents.schemas.interview_agents_output_schema import InterviewPlannerOutput
 from agents.schemas.interview_agents_output_schema import InterviewCoachOutput
 from langgraph.checkpoint.memory import InMemorySaver
 from  agents.constants import AgentName
-import logging
+
+from core.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 class GraphBuilder():
     
@@ -38,7 +41,7 @@ class GraphBuilder():
         returns: 
             GreetUserOutput: The state after greeting and gathering user information.
         """
-        
+        logger.info(f"Greeter: {state}")
         greeter_agent = self.agent_factory.get(AgentName.GREETER)
         resp = greeter_agent.invoke({"messages": state["messages"]})
         return resp
@@ -55,7 +58,7 @@ class GraphBuilder():
             InterviewPlannerOutput: The planned interview structure.
         """
 
-        logging.info("Planning interview based on:", state)
+        logger.debug(f"Planning interview based on: {state}")
         interview_planner_agent = self.agent_factory.get(AgentName.INTERVIEW_PLANNER)
         resp = interview_planner_agent.invoke({"messages": state["messages"]})
         return resp
@@ -71,7 +74,7 @@ class GraphBuilder():
             InterviewCoachOutput: The state after coaching through the interview rounds.
         """
 
-        logging.info("Coaching interview based on:", state)
+        logger.debug(f"Coaching interview based on: {state}")
         interview_coach_agent = self.agent_factory.get(AgentName.INTERVIEW_COACH)
         resp = interview_coach_agent.invoke({"messages": state["messages"]})
         return resp
@@ -79,33 +82,33 @@ class GraphBuilder():
     #Conditional Edge function
     def _router(self, state: OverallState) -> str:
         content = state["messages"][-1].content
-        logging.debug(type(content))
+        logger.debug(type(content))
         OverallState = json.loads(content)
-        logging.debug(OverallState.keys())
+        logger.debug(OverallState.keys())
         
         if (
         "greet_user_completed" in OverallState and OverallState["greet_user_completed"]
         and "planner_completed" not in OverallState
         and "coach_completed" not in OverallState
         ):
-            logging.debug("output from greeter:", OverallState["greet_user_completed"])
+            logger.debug("output from greeter: %s", OverallState["greet_user_completed"])
         
         if "planner_completed" in OverallState and "coach_completed" not in OverallState:
-            logging.debug("output from planner:", OverallState["planner_completed"])
+            logger.debug("output from planner: %s", OverallState["planner_completed"])
 
         if (
         "greet_user_completed" in OverallState and OverallState["greet_user_completed"]
         and "planner_completed" not in OverallState
         and "coach_completed" not in OverallState
         ):
-            logging.debug("Greeter completed, continuing to interview planner")
+            logger.info("Greeter completed, continuing to interview planner")
             return "interview_planner"
 
         elif (
             "planner_completed" in OverallState and OverallState["planner_completed"] 
             and "coach_completed" not in OverallState
         ):
-            logging.debug("Interview Planner completed, continuing to interview coach")
+            logger.info("Interview Planner completed, continuing to interview coach")
             return "interview_coach"
         
         return "exit"

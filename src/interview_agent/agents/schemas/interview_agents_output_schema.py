@@ -1,6 +1,7 @@
 """Output schemas for interview agents"""
 
 from langgraph.graph import MessagesState
+from typing import Optional
 
 #State
 class GreetUserOutput(MessagesState):

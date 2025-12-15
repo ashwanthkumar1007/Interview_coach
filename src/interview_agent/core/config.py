@@ -40,6 +40,13 @@ class AppSettings(BaseSettings):
     DB_POOL_MIN: int = Field(default=2, env="DB_POOL_MIN")
     DB_POOL_MAX: int = Field(default=10, env="DB_POOL_MAX")
    
+   # Logging Settings
+    LOG_LEVEL: str = Field(default="INFO", env="LOG_LEVEL")
+    LOG_DIR: str = Field(default="logs", env="LOG_DIR")
+    ENABLE_FILE_LOGGING: bool = Field(default=True, env="ENABLE_FILE_LOGGING")
+    ENABLE_JSON_LOGGING: bool = Field(default=False, env="ENABLE_JSON_LOGGING")
+    LOG_REQUESTS: bool = Field(default=True, env="LOG_REQUESTS")
+    
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
