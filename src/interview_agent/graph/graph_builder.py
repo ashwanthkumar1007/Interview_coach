@@ -1,119 +1,113 @@
 """Graph builder for interview agents."""
 
 import json
-from agents.schemas.interview_agents_output_schema import OverallState
-from llm.llm_client import LLMClient
-from llm.agent_factory import AgentFactory
-from agents.constants import AgentName
-from langgraph.graph import StateGraph, MessagesState, START, END
-from agents.schemas.interview_agents_output_schema import GreetUserOutput
-from agents.schemas.interview_agents_output_schema import InterviewPlannerOutput
-from agents.schemas.interview_agents_output_schema import InterviewCoachOutput
-from langgraph.checkpoint.memory import InMemorySaver
-from  agents.constants import AgentName
 import logging
+from pydantic import BaseModel
+from langchain_core.messages import AIMessage
+from interview_agent.agents.schemas.interview_agents_output_schema import OverallState
+from interview_agent.llm.agent_factory import AgentFactory
+from interview_agent.agents.constants import AgentName
+from langgraph.graph import StateGraph, START, END
+
+logger = logging.getLogger(__name__)
+
+
+class _FinalSummary(BaseModel):
+    final_interview_summary: str
+
 
 class GraphBuilder():
-    
-    def __init__(self, agent_factory: AgentFactory, checkpointer):
-        """
-        Constructor for GraphBuilder.
 
-        Args:
-            agent_factory (AgentFactory): Factory to create agents.
-        """
+    def __init__(self, agent_factory: AgentFactory, checkpointer):
         self.agent_factory = agent_factory
         self.checkpointer = checkpointer
         self.graph = None
-        
 
-    #Node functions
-    def _greeter(self, state: MessagesState) -> GreetUserOutput:
-        """
-        Greeter node function to greet and gather information about the interview.
-        
-        args:
-            state (MessagesState): The current state containing user messages.
-            
-        returns: 
-            GreetUserOutput: The state after greeting and gathering user information.
-        """
-        
+    @staticmethod
+    def _extract_ai_response(resp):
+        """Parse the structured JSON from the agent response and pull out
+        the conversational text from the inner ``messages`` field so the
+        frontend receives readable text instead of raw JSON."""
+        raw_content = resp["messages"][-1].content
+        try:
+            parsed = json.loads(raw_content)
+        except (json.JSONDecodeError, TypeError):
+            return raw_content, {}
+
+        inner_messages = parsed.get("messages", [])
+        ai_text = raw_content
+        if inner_messages:
+            last_msg = inner_messages[-1]
+            if isinstance(last_msg, dict):
+                ai_text = last_msg.get("content", raw_content)
+            elif isinstance(last_msg, str):
+                ai_text = last_msg
+        return ai_text, parsed
+
+    def _greeter(self, state: OverallState) -> dict:
         greeter_agent = self.agent_factory.get(AgentName.GREETER)
         resp = greeter_agent.invoke({"messages": state["messages"]})
-        return resp
+        ai_text, parsed = self._extract_ai_response(resp)
+        return {
+            "messages": [AIMessage(content=ai_text)],
+            "is_domain_chosen": parsed.get("is_domain_chosen", False),
+            "chosen_domain": parsed.get("chosen_domain", ""),
+            "users_requests": parsed.get("users_requests", []),
+            "level_of_difficulty": parsed.get("level_of_difficulty", ""),
+            "role": parsed.get("role", ""),
+            "summary": parsed.get("summary", ""),
+            "greet_user_completed": parsed.get("greet_user_completed", False),
+        }
 
-
-    def _interview_planner(self, state: GreetUserOutput) -> OverallState:
-        """
-        Plans the interview structure based on user preferences.
-
-        Args:
-            state (GreetUserOutput): The state containing user preferences gathered from the greeter.
-
-        Returns:
-            InterviewPlannerOutput: The planned interview structure.
-        """
-
-        logging.info("Planning interview based on:", state)
+    def _interview_planner(self, state: OverallState) -> dict:
+        logger.info("Planning interview based on: %s", state)
         interview_planner_agent = self.agent_factory.get(AgentName.INTERVIEW_PLANNER)
         resp = interview_planner_agent.invoke({"messages": state["messages"]})
-        return resp
+        ai_text, parsed = self._extract_ai_response(resp)
+        return {
+            "messages": [AIMessage(content=ai_text)],
+            "number_of_rounds_planned": parsed.get("number_of_rounds_planned", 0),
+            "name_of_rounds": parsed.get("name_of_rounds", []),
+            "planner_completed": parsed.get("planner_completed", False),
+        }
 
-    def _interview_coach(self, state: OverallState) -> InterviewCoachOutput:
-        """
-        Coaches the user through the interview rounds based on the planned structure.
+    def _interview_coach(self, state: OverallState) -> dict:
+        logger.info("Coaching interview based on: %s", state)
+        coach_agent = self.agent_factory.get_conversational(AgentName.INTERVIEW_COACH)
+        resp = coach_agent.invoke({"messages": state["messages"]})
 
-        Args:
-            state (OverallState): The state containing the planned interview structure and user information.
+        content = resp.content
 
-        Returns:
-            InterviewCoachOutput: The state after coaching through the interview rounds.
-        """
+        if "INTERVIEW_COMPLETE" in content:
+            summary_model = self.agent_factory.llm_client.chat_model.with_structured_output(_FinalSummary)
+            summary_resp = summary_model.invoke(state["messages"] + [resp])
+            return {
+                "messages": [resp],
+                "completed_rounds": state.get("completed_rounds", []),
+                "coach_completed": True,
+                "final_interview_summary": summary_resp.final_interview_summary,
+            }
 
-        logging.info("Coaching interview based on:", state)
-        interview_coach_agent = self.agent_factory.get(AgentName.INTERVIEW_COACH)
-        resp = interview_coach_agent.invoke({"messages": state["messages"]})
-        return resp
+        return {
+            "messages": [resp],
+            "completed_rounds": state.get("completed_rounds", []),
+            "coach_completed": False,
+            "final_interview_summary": "",
+        }
 
-    #Conditional Edge function
-    def _router(self, state: OverallState) -> str:
-        content = state["messages"][-1].content
-        logging.debug(type(content))
-        OverallState = json.loads(content)
-        logging.debug(OverallState.keys())
-        
-        if (
-        "greet_user_completed" in OverallState and OverallState["greet_user_completed"]
-        and "planner_completed" not in OverallState
-        and "coach_completed" not in OverallState
-        ):
-            logging.debug("output from greeter:", OverallState["greet_user_completed"])
-        
-        if "planner_completed" in OverallState and "coach_completed" not in OverallState:
-            logging.debug("output from planner:", OverallState["planner_completed"])
-
-        if (
-        "greet_user_completed" in OverallState and OverallState["greet_user_completed"]
-        and "planner_completed" not in OverallState
-        and "coach_completed" not in OverallState
-        ):
-            logging.debug("Greeter completed, continuing to interview planner")
+    def _greeter_router(self, state: OverallState) -> str:
+        if state.get("greet_user_completed", False):
+            logger.debug("Greeter completed, continuing to interview planner")
             return "interview_planner"
-
-        elif (
-            "planner_completed" in OverallState and OverallState["planner_completed"] 
-            and "coach_completed" not in OverallState
-        ):
-            logging.debug("Interview Planner completed, continuing to interview coach")
-            return "interview_coach"
-        
         return "exit"
-    
-    
+
+    def _planner_router(self, state: OverallState) -> str:
+        if state.get("planner_completed", False):
+            logger.debug("Planner completed, continuing to interview coach")
+            return "interview_coach"
+        return "exit"
 
     def build_graph(self):
-        # Graph Definition
         graph_builder = StateGraph(state_schema=OverallState)
         graph_builder.add_node("greeter", self._greeter)
         graph_builder.add_node("interview_planner", self._interview_planner)
@@ -122,17 +116,15 @@ class GraphBuilder():
         graph_builder.add_edge(START, "greeter")
         graph_builder.add_conditional_edges(
             "greeter",
-            self._router,
+            self._greeter_router,
             {"interview_planner": "interview_planner", "exit": END}
         )
         graph_builder.add_conditional_edges(
             "interview_planner",
-            self._router,
+            self._planner_router,
             {"interview_coach": "interview_coach", "exit": END}
         )
-        graph_builder.add_edge("interview_planner", END)
+        graph_builder.add_edge("interview_coach", END)
 
-
-        # checkpointer = InMemorySaver()
         self.graph = graph_builder.compile(checkpointer=self.checkpointer)
         return self.graph
