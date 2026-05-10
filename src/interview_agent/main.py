@@ -9,12 +9,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from core.config import settings
-from infrastructure.db import db_config
-from llm.llm_client import LLMClient
-from llm.agent_factory import AgentFactory
-from graph.graph_builder import GraphBuilder
-from routes.interview_routes import interview_router
+from interview_agent.core.config import settings
+from interview_agent.infrastructure.db import db_config
+from interview_agent.llm.llm_client import LLMClient
+from interview_agent.llm.agent_factory import AgentFactory
+from interview_agent.graph.graph_builder import GraphBuilder
+from interview_agent.routes.interview_routes import interview_router
 
 
 # ---------------------------------------------------------
@@ -212,13 +212,16 @@ app = create_app()
 # ---------------------------------------------------------
 # Development Server
 # ---------------------------------------------------------
-if __name__ == "__main__":
+def run():
     import uvicorn
-    
     uvicorn.run(
-        "main:app",
+        "interview_agent.main:app",
         host="0.0.0.0",
         port=8000,
         reload=True,
         log_level="info"
     )
+
+
+if __name__ == "__main__":
+    run()

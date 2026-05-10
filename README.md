@@ -114,20 +114,27 @@ src/interview_agent/
 
 ### Prerequisites
 
-- Python 3.10+
-- PostgreSQL database
+- Python 3.12+
+- PostgreSQL database (running locally or remotely)
 - Azure OpenAI API credentials
 
 ### Installation
 
 1. Clone the repository
+
 2. Install dependencies using `uv`:
 
    ```bash
    uv sync
    ```
 
-3. Configure environment variables in `.env`:
+3. Start PostgreSQL (if using Homebrew on macOS):
+
+   ```bash
+   brew services start postgresql@17
+   ```
+
+4. Configure environment variables by creating a `.env` file in the project root:
 
    ```
    AZURE_OPENAI_ENDPOINT=<your-endpoint>
@@ -142,6 +149,7 @@ src/interview_agent/
    DB_USER=postgres
    DB_PASSWORD=postgres
    DB_NAME=sharepoint
+   DB_URI=postgresql://postgres:postgres@localhost:5432/sharepoint
    VECTOR_TABLE_NAME=vectorstore_large
 
    AGENT_REGISTRY_PATH=src/interview_agent/llm/agent_registry.yaml
@@ -149,10 +157,16 @@ src/interview_agent/
 
 ### Running the Application
 
-Start the FastAPI server:
+Run the server from the **project root** directory:
 
 ```bash
-python -m uvicorn src.interview_agent.main:app --reload
+uv run interview-coach
+```
+
+Or alternatively:
+
+```bash
+python -m uvicorn interview_agent.main:app --reload
 ```
 
 The API will be available at `http://localhost:8000`
@@ -164,5 +178,5 @@ Access the interactive API documentation at `http://localhost:8000/docs`
 Send a message to the interview graph:
 
 ```bash
-curl -X POST "http://localhost:8000/interview/ask?user_message=hi&thread_id=user123"
+curl -X POST "http://localhost:8000/api/v1/interview/ask?user_message=hi&thread_id=user123"
 ```

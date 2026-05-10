@@ -18,7 +18,7 @@ except ImportError:
     HAS_PSYCOPG3 = False
     logging.warning("psycopg3 not installed. PostgresSaver will not be available.")
 
-from core.config import settings
+from interview_agent.core.config import settings
 
 
 class DatabaseConfig:

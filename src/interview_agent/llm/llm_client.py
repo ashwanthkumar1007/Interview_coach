@@ -1,5 +1,5 @@
 from langchain_openai import AzureChatOpenAI, AzureOpenAIEmbeddings
-from core.config import settings
+from interview_agent.core.config import settings
 from langchain_core.messages import AIMessage
 import logging
 

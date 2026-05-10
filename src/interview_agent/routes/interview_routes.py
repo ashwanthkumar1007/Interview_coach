@@ -4,7 +4,7 @@ import json
 import logging
 from fastapi import APIRouter, Depends, HTTPException, Request
 from langchain_core.messages import HumanMessage
-from agents.schemas.interview_agents_output_schema import OverallState
+from interview_agent.agents.schemas.interview_agents_output_schema import OverallState
 
 logger = logging.getLogger(__name__)
 interview_router = APIRouter(prefix="/interview", tags=["interview"])

@@ -2,12 +2,12 @@
 
 greeter:
   prompt_id: greeter
-  schema: agents.schemas.interview_agents_output_schema.GreetUserOutput
+  schema: interview_agent.agents.schemas.interview_agents_output_schema.GreetUserOutput
 
 interview_planner:
   prompt_id: interview_planner
-  schema: agents.schemas.interview_agents_output_schema.InterviewPlannerOutput
+  schema: interview_agent.agents.schemas.interview_agents_output_schema.InterviewPlannerOutput
 
 interview_coach:
   prompt_id: interview_coach
-  schema: agents.schemas.interview_agents_output_schema.InterviewCoachOutput
+  schema: interview_agent.agents.schemas.interview_agents_output_schema.InterviewCoachOutput

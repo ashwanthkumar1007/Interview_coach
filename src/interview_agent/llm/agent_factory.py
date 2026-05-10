@@ -7,11 +7,11 @@ from typing import Dict
 from langchain_core.messages import SystemMessage
 from langchain.agents.structured_output import ProviderStrategy
 from langchain.agents import create_agent
-from llm.llm_client import LLMClient
-from prompts.prompt_registry import PromptRegistry
-from agents.constants import AgentName
+from interview_agent.llm.llm_client import LLMClient
+from interview_agent.prompts.prompt_registry import PromptRegistry
+from interview_agent.agents.constants import AgentName
 import logging
-from agents.schemas.interview_agents_output_schema import OverallState, GreetUserOutput, InterviewPlannerOutput, InterviewCoachOutput
+from interview_agent.agents.schemas.interview_agents_output_schema import OverallState, GreetUserOutput, InterviewPlannerOutput, InterviewCoachOutput
 
 logger = logging.getLogger(__name__)
 

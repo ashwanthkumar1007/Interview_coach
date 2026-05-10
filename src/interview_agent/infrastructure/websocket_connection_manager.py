@@ -1,6 +1,6 @@
 import json
 from fastapi import WebSocket
-from core.logger import logger
+from interview_agent.core.logger import logger
 
 class ConnectionManager:
     """

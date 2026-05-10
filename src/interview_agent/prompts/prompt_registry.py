@@ -13,9 +13,9 @@ Usage:
 
 from typing import Dict
 
-from prompts.greeter_prompt import GREETER_SYSTEM_PROMPT
-from prompts.interview_planner_prompt import INTERVIEW_PLANNER_SYSTEM_PROMPT
-from prompts.interview_coach_prompt import INTERVIEW_COACH_SYSTEM_PROMPT
+from interview_agent.prompts.greeter_prompt import GREETER_SYSTEM_PROMPT
+from interview_agent.prompts.interview_planner_prompt import INTERVIEW_PLANNER_SYSTEM_PROMPT
+from interview_agent.prompts.interview_coach_prompt import INTERVIEW_COACH_SYSTEM_PROMPT
 
 
 class PromptRegistry:
